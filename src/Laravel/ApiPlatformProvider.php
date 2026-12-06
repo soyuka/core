@@ -46,6 +46,7 @@ use ApiPlatform\GraphQl\Type\TypesContainer;
 use ApiPlatform\GraphQl\Type\TypesContainerInterface;
 use ApiPlatform\GraphQl\Type\TypesFactory;
 use ApiPlatform\GraphQl\Type\TypesFactoryInterface;
+use ApiPlatform\Hal\Serializer\CollectionFiltersNormalizer as HalCollectionFiltersNormalizer;
 use ApiPlatform\Hal\Serializer\CollectionNormalizer as HalCollectionNormalizer;
 use ApiPlatform\Hal\Serializer\EntrypointNormalizer as HalEntrypointNormalizer;
 use ApiPlatform\Hal\Serializer\HalFormsTemplatesNormalizer;
@@ -1202,7 +1203,11 @@ class ApiPlatformProvider extends ServiceProvider
             $list->insert($app->make(HydraEntrypointNormalizer::class), -800);
             $list->insert($withPotentialActions($app->make(HydraPartialCollectionViewNormalizer::class)), -800);
             $list->insert($app->make(HydraCollectionObjectNormalizer::class), -984);
-            $list->insert($withHalFormsTemplates($app->make(HalCollectionNormalizer::class)), -800);
+            $list->insert($withHalFormsTemplates(new HalCollectionFiltersNormalizer(
+                $app->make(HalCollectionNormalizer::class),
+                $app->make(ResourceMetadataCollectionFactoryInterface::class),
+                $app->make(ResourceClassResolverInterface::class),
+            )), -800);
             $list->insert($app->make(HalEntrypointNormalizer::class), -985);
             $list->insert($app->make(HalObjectNormalizer::class), -995);
             $list->insert($withHalFormsTemplates($app->make(HalItemNormalizer::class)), -890);
